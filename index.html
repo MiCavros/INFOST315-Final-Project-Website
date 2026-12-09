@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motorcycle Finder</title>
+<meta name="claude:search" content="Motorcycle Finder is a demonstration catalog that helps a rider narrow ten real motorcycles by type, terrain, power source, seat height, weight and engine size. People search with everyday words, filter, compare up to three bikes side by side, and read the Schema.org record behind each one. It includes a taxonomy and controlled vocabulary. Red and white with drawn motorcycles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday tool. IDEA a showroom spec wall: each bike on a floor line, its seat measured.
+   PICTURE the catalog itself, drawn bikes with seat height to scale.
+   COLOUR tank-enamel red, white, graphite; pale steel accents. TYPE Saira Condensed + Saira.
+   LAYOUT red title band with search; facets left, bikes right; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191a1c);--ink:light-dark(#1b1c1f,#f2f2f2);--soft:light-dark(#55585e,#b5b8bd);--line:light-dark(#d3d5d9,#3d4045);--panel:light-dark(#f1f1f2,#242629);--red:#b3121d;--link:light-dark(#b3121d,#ff8d8d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:34px}h3{font-size:23px}p{margin:8px 0;max-width:68ch}a{color:var(--link)}
+.band{padding:28px max(5vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,summary{font:inherit}button{min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:5px;padding:6px 14px}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.scroll,pre{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff}header .in{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;align-items:end}
+h1{font-size:50px}nav{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 22px}nav a{color:#fff;padding:8px 0}header p{margin:6px 0 0}
+#q{width:100%;min-height:50px;border:0;border-radius:5px;padding:8px 14px;background:#fff;color:#1b1c1f;font-size:17px}
+@media(max-width:640px){header .in{grid-template-columns:1fr}h1{font-size:40px}}
+</style>
+<header class="band"><div class="in">
+<nav aria-label="Sections"><a href="#catalog">Catalog</a><a href="#taxonomy">Taxonomy</a><a href="#vocabulary">Vocabulary</a><a href="#about">About</a></nav>
+<div><h1>Motorcycle Finder</h1><p>Find a bike that suits where you ride and how you fit it.</p></div>
+<label>Search by model, maker or type<input id="q" type="search" placeholder="Try naked, dirt bike or Honda" autocomplete="off"></label>
+</div></header>
+<style>
+.cat{display:grid;grid-template-columns:230px 1fr;gap:34px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0}legend{font-weight:600;padding:0;float:left;width:100%}
+fieldset label{display:flex;align-items:center;gap:9px;min-height:34px;clear:both;cursor:pointer}fieldset label span{margin-left:auto;color:var(--soft)}
+fieldset label.zero{color:var(--soft)}input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px}
+select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);padding:6px 10px}
+#hint{background:var(--panel);padding:9px 14px;border-radius:5px;margin:0 0 14px;max-width:none}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:30px 24px}
+.bike svg{display:block;width:100%;background:var(--panel);border-radius:6px 6px 0 0;border-bottom:3px solid var(--red)}
+.bike h3{margin-top:10px}.bike .k{color:var(--soft)}.bike .row{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.bike .row label{display:flex;gap:7px;align-items:center;min-height:44px}
+#cmp{position:sticky;bottom:0;background:var(--red);color:#fff;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;z-index:3}
+[hidden]{display:none!important}
+@media(max-width:700px){.cat{grid-template-columns:1fr;gap:14px}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+<main>
+<section class="band" id="catalog"><div class="in cat">
+<details id="fbox" open><summary style="min-height:44px;padding:8px 0;cursor:pointer;font-weight:600">Filters</summary><div id="facets"></div><button id="reset">Clear all</button></details>
+<div><div class="top"><strong id="count" aria-live="polite"></strong><label>Sort by <select id="sort"><option value="name">Name</option><option value="seat">Seat height, lowest</option><option value="lb">Weight, lightest</option><option value="usd">Price, lowest</option></select></label></div>
+<p id="hint" hidden></p><div id="list"></div></div>
+</div></section>
+<div id="cmp" hidden><span id="cmpt"></span><span><button id="cgo">Compare</button> <button id="cclr">Clear</button></span></div>
+<style>
+#taxonomy{background:var(--panel)}.tree{display:grid;grid-template-columns:4fr 2fr 1fr;gap:18px;margin-top:18px}
+.tree>div{border-top:5px solid var(--red);padding-top:10px}.kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:700px){.tree{grid-template-columns:1fr}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l) " ";font-weight:600}}
+</style>
+<section class="band" id="taxonomy"><div class="in"><h2>Taxonomy</h2><p>All motorcycles divide first by terrain, then by type. Each bike has exactly one type. Choose a type to see its bikes.</p><div class="tree" id="tree"></div></div></section>
+<section class="band" id="vocabulary"><div class="in"><h2>Controlled vocabulary</h2><p>Records use only the preferred term. Searching for any “used for” term leads to it.</p><table class="stack"><thead><tr><th>Preferred term</th><th>Scope note</th><th>Used for</th></tr></thead><tbody id="voc"></tbody></table>
+<h3 style="margin-top:28px">Filter values</h3><table class="stack"><thead><tr><th>Facet</th><th>Allowed values</th></tr></thead><tbody id="fv"></tbody></table></div></section>
+<section class="band" id="about" style="background:var(--panel)"><div class="in"><h2>About this demo</h2><p>Ten motorcycles, each described by one Schema.org Motorcycle record. Specifications and base prices come from the source linked in each record, checked December 7, 2026. Prices exclude destination charges. Drawings show the general type, not the specific model.</p></div></section>
+</main>
+<style>
+dialog{width:min(900px,94vw);max-height:90vh;overflow:auto;border:0;border-radius:8px;padding:22px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+pre{background:var(--panel);padding:14px;font-size:14px;line-height:1.45;border-radius:5px}.dh{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
+<script>
+{
+const B=[
+["rebel","Honda","Rebel 500",2026,"Cruiser",471,27.2,414,6799,"https://powersports.honda.com/motorcycle/cruiser/rebel-500/2026/rebel-500"],
+["heritage","Harley-Davidson","Heritage Classic",2026,"Cruiser",1923,27.2,719,19999,"https://www.harley-davidson.com/us/en/motorcycles/heritage-classic"],
+["t100","Triumph","Bonneville T100",2026,"Standard",900,31.1,503,11495,"https://ultimatemotorcycling.com/2026/10/31/2026-triumph-bonneville-t100-review-14-retro-sport-fast-facts/"],
+["mt07","Yamaha","MT-07",2026,"Standard",689,31.7,403,7999,"https://yamahamotorsports.com/models/26-mt-07/specs"],
+["delmar","LiveWire","S2 Del Mar",null,"Standard",null,32.7,436,11999,"https://www.livewire.com/s2-del-mar"],
+["ninja","Kawasaki","Ninja 500 ABS",2026,"Sport",451,30.9,374.9,5799,"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500"],
+["goldwing","Honda","Gold Wing Tour",2026,"Touring",1833,29.3,845,29500,"https://powersports.honda.com/motorcycle/touring/gold-wing-tour/2026/gold-wing-tour"],
+["vstrom","Suzuki","V-Strom 800DE",2026,"Adventure",776,33.7,507,11799,"https://suzukicycles.com/adventure/2026/v-strom-800de"],
+["klx","Kawasaki","KLX300",2026,"Dual-sport",292,35.2,302.1,5649,"https://www.kawasaki.com/en-us/motorcycle/klx/dual-sport/klx300/2026-klx300"],
+["yz","Yamaha","YZ250F",2026,"Motocross",250,38.2,231,9099,"https://yamahamotorsports.com/models/26-yz250f/specs"]
+].map(([id,make,model,year,type,cc,seat,lb,usd,url])=>({id,make,model,year,type,cc,seat,lb,usd,url,name:make+" "+model}));
+const TER={"Street":["Cruiser","Standard","Sport","Touring"],"Dual-purpose":["Adventure","Dual-sport"],"Off-road":["Motocross"]};
+const V={
+Cruiser:["Street motorcycle with a low seat and a relaxed, feet-forward or neutral position.",["chopper","bobber","low rider"]],
+Standard:["Street motorcycle with an upright position and little or no bodywork. Includes retro styling.",["naked","hyper naked","roadster","retro","modern classic"]],
+Sport:["Street motorcycle with full bodywork and a forward-leaning position.",["sport bike","sportbike","supersport","crotch rocket"]],
+Touring:["Street motorcycle built for long distance, with wind protection and fitted luggage as its main purpose.",["bagger","tourer","full dresser"]],
+Adventure:["Street-legal motorcycle for long trips on pavement and unpaved roads.",["adv","adventure touring","dual-purpose touring"]],
+"Dual-sport":["Light, street-legal motorcycle built mainly for trails.",["dual sport","dualsport","enduro","on-off road"]],
+Motocross:["Closed-course competition motorcycle. Not street legal.",["dirt bike","dirtbike","mx","motocrosser"]]};
+for(const b of B){b.terrain=Object.keys(TER).find(t=>TER[t].includes(b.type));b.power=b.cc?"Gasoline":"Electric";
+b.seatc=b.seat<30?"Low (under 30 in)":b.seat<33?"Medium (30 to under 33 in)":"Tall (33 in and up)";
+b.wt=b.lb<350?"Light (under 350 lb)":b.lb<550?"Medium (350 to under 550 lb)":"Heavy (550 lb and up)";
+b.eng=!b.cc?"Not applicable (electric)":b.cc<400?"Small (under 400 cc)":b.cc<=900?"Medium (400 to 900 cc)":"Large (over 900 cc)"}
+const F=[["terrain","Terrain",Object.keys(TER)],["type","Type",Object.keys(V)],["power","Power source",["Gasoline","Electric"]],
+["seatc","Seat height",["Low (under 30 in)","Medium (30 to under 33 in)","Tall (33 in and up)"]],
+["wt","Weight",["Light (under 350 lb)","Medium (350 to under 550 lb)","Heavy (550 lb and up)"]],
+["eng","Engine size",["Small (under 400 cc)","Medium (400 to 900 cc)","Large (over 900 cc)","Not applicable (electric)"]]];
+const $=i=>document.getElementById(i),sel={},cmp=[];F.forEach(f=>sel[f[0]]=new Set());
+const money=n=>"$"+n.toLocaleString("en-US");
+// wheels, frame and seat drawn on one floor line; 3.4 px per inch of seat height
+function bike(b){const fl=176,k=3.4,sy=fl-b.seat*k,dirt=["Dual-sport","Motocross"].includes(b.type),adv=b.type=="Adventure",cr=b.type=="Cruiser",tour=b.type=="Touring",sp=b.type=="Sport";
+const rf=dirt?39:adv?38:34,rr=dirt?35:34,x1=78,x2=cr||tour?246:232,wy1=fl-rr,wy2=fl-rf,ty=sy-16,hx=x2-(cr?52:42),hy=sy-(cr?42:dirt?30:sp?16:34);
+const w=(x,r)=>`<circle cx="${x}" cy="${fl-r}" r="${r-5}" fill="none" stroke="#2b2d31" stroke-width="10"/><circle cx="${x}" cy="${fl-r}" r="${r-12}" fill="none" stroke="#9a9da3" stroke-width="2"/><circle cx="${x}" cy="${fl-r}" r="6" fill="#85888e"/>`;
+return `<svg viewBox="0 0 320 196" role="img" aria-label="${b.type} motorcycle, seat ${b.seat} inches from the ground">
+<line x1="10" x2="310" y1="${fl}" y2="${fl}" stroke="#92959b" stroke-width="2"/>${w(x1,rr)}${w(x2,rf)}
+<path d="M${x1} ${wy1}L150 ${fl-34}M${x2} ${wy2}L${hx} ${hy+6}" stroke="#85888e" stroke-width="7" stroke-linecap="round"/>
+<path d="M124 ${sy+8}L${hx} ${sy-4}L178 ${fl-22}L128 ${fl-24}Z" fill="#4a4d53"/>
+${b.cc?`<rect x="132" y="${fl-62}" width="48" height="38" rx="7" fill="#777b82"/><path d="M137 ${fl-54}h38M137 ${fl-46}h38M137 ${fl-38}h38" stroke="#a9acb2" stroke-width="3"/><path d="M165 ${fl-24}L76 ${fl-20}" stroke="#a9acb2" stroke-width="7" stroke-linecap="round"/>`:`<rect x="128" y="${sy+14}" width="58" height="${fl-24-sy-14}" rx="6" fill="#c8cbd0"/>`}
+<path d="M146 ${sy+6}Q150 ${ty-10} 184 ${ty-4}L${hx+3} ${sy-2}L${hx-10} ${sy+14}Z" fill="#b3121d"/>
+<path d="M84 ${sy-(dirt?10:3)}Q112 ${sy-2} 148 ${sy}L146 ${sy+11}Q112 ${sy+13} 84 ${sy+6}Z" fill="#2b2d31"/>
+${dirt?`<path d="M${x2-46} ${wy2-rf-16}L${x2+44} ${wy2-rf-6}L${x2-34} ${wy2-rf-6}Z" fill="#b3121d"/><path d="M92 ${sy-8}L54 ${sy+1}L96 ${sy+10}Z" fill="#b3121d"/>`:`<path d="M${x2-rf+2} ${wy2-16}A${rf+3} ${rf+3} 0 0 1 ${x2+20} ${wy2-rf+7}" fill="none" stroke="#b3121d" stroke-width="6"/>`}
+${tour?`<rect x="54" y="${sy-38}" width="42" height="36" rx="7" fill="#8f0e17"/>`:""}${tour||b.id=="heritage"?`<rect x="62" y="${sy+14}" width="54" height="30" rx="7" fill="#8f0e17"/>`:""}
+${tour||sp||adv?`<path d="M${hx-8} ${hy+2}L${hx+18} ${hy+6}L${hx+30} ${sy+12}L${hx-6} ${sy+(sp||tour?44:20)}Z" fill="#b3121d"/><path d="M${hx-12} ${hy-22}L${hx+18} ${hy+6}L${hx-6} ${hy+2}Z" fill="#9fc3d8" opacity=".85"/>`:dirt?"":`<circle cx="${hx+9}" cy="${hy+20}" r="11" fill="#e8e9eb" stroke="#4a4d53" stroke-width="3"/>`}
+<path d="M${hx} ${hy+6}L${hx-24} ${hy-2}" stroke="#2b2d31" stroke-width="6" stroke-linecap="round"/>
+<path d="M28 ${fl}V${sy}M22 ${sy}H84" stroke="#b3121d" stroke-width="2" stroke-dasharray="4 3" fill="none"/><text x="12" y="26" font-size="15" font-weight="600" fill="currentColor">${b.seat} in</text></svg>`}
+function rec(b){const r={"@context":"https://schema.org","@type":"Motorcycle",identifier:"mf-"+b.id,name:b.name,brand:{"@type":"Brand",name:b.make},model:b.model};
+if(b.year)r.vehicleModelDate=String(b.year);
+Object.assign(r,{category:`Motorcycles > ${b.terrain} > ${b.type}`,bodyType:b.type,fuelType:b.power});
+if(b.cc)r.vehicleEngine={"@type":"EngineSpecification",engineDisplacement:{"@type":"QuantitativeValue",value:b.cc,unitCode:"CMQ"}};
+Object.assign(r,{weight:{"@type":"QuantitativeValue",value:b.lb,unitCode:"LBR"},additionalProperty:[{"@type":"PropertyValue",name:"seatHeight",value:b.seat,unitCode:"INH"},{"@type":"PropertyValue",name:"seatHeightClass",value:b.seatc},{"@type":"PropertyValue",name:"weightClass",value:b.wt},{"@type":"PropertyValue",name:"engineSizeClass",value:b.eng}],offers:{"@type":"Offer",price:b.usd,priceCurrency:"USD"},url:b.url});return r}
+function parse(q){q=q.trim().toLowerCase();for(const t in V){if(q==t.toLowerCase())return{type:t};for(const s of V[t][1])if(q==s||q==s+"s")return{type:t,from:s}}return{text:q}}
+let P={text:""};
+const hitQ=b=>P.type?b.type==P.type:(P.text||"").split(/\s+/).every(w=>(b.name+" "+b.type+" "+b.terrain+" "+b.power).toLowerCase().includes(w));
+const hit=(b,skip)=>hitQ(b)&&F.every(([k])=>k==skip||!sel[k].size||sel[k].has(b[k]));
+function facets(){const a=document.activeElement?.id;$("facets").innerHTML=F.map(([k,l,vs],i)=>`<fieldset><legend>${l}</legend>${vs.map((v,j)=>{const n=B.filter(b=>hit(b,k)&&b[k]==v).length;return`<label class="${n?"":"zero"}"><input type="checkbox" id="f${i}-${j}" data-k="${k}" value="${v}" ${sel[k].has(v)?"checked":""}>${v}<span>${n}</span></label>`}).join("")}</fieldset>`).join("");if(a&&/^f\d/.test(a))$(a)?.focus()}
+function draw(){P=parse($("q").value);facets();const s=$("sort").value,L=B.filter(b=>hit(b)).sort((a,b)=>s=="name"?a.name.localeCompare(b.name):a[s]-b[s]);
+$("count").textContent=`${L.length} of ${B.length} motorcycles`;$("hint").hidden=!P.from;if(P.from)$("hint").textContent=`“${P.from}” is listed here as ${P.type}.`;
+$("list").innerHTML=L.map(b=>`<article class="bike">${bike(b)}<h3>${b.name}</h3><div class="k">${b.terrain}, ${b.type}</div><div>${money(b.usd)}, ${b.lb} lb, ${b.cc?b.cc+" cc":"electric"}</div><div class="row"><button data-rec="${b.id}">View record</button><label><input type="checkbox" id="c-${b.id}" data-cmp="${b.id}" ${cmp.includes(b.id)?"checked":""}>Compare</label></div></article>`).join("")||"<p>No bikes match. Remove a filter, or clear all to start again.</p>";
+$("cmp").hidden=!cmp.length;$("cmpt").textContent=`${cmp.length} of 3 chosen: ${cmp.map(i=>B.find(b=>b.id==i).model).join(", ")}`;$("cgo").disabled=cmp.length<2;
+document.querySelectorAll("[data-cmp]").forEach(e=>e.disabled=cmp.length>2&&!e.checked)}
+const open=(t,h)=>{$("dt").textContent=t;$("db").innerHTML=h;$("dlg").showModal();$("dlg").scrollTop=0};
+const clear=()=>{F.forEach(f=>sel[f[0]].clear());$("q").value=""};
+const rows=[["Type",b=>b.type],["Terrain",b=>b.terrain],["Base price",b=>money(b.usd)],["Seat height",b=>b.seat+" in"],["Weight, fueled",b=>b.lb+" lb"],["Engine",b=>b.cc?b.cc+" cc":"Electric"]];
+$("q").oninput=draw;$("sort").onchange=draw;$("reset").onclick=()=>{clear();draw()};$("dx").onclick=()=>$("dlg").close();$("cclr").onclick=()=>{cmp.length=0;draw()};
+$("cgo").onclick=()=>{const L=cmp.map(i=>B.find(b=>b.id==i));open("Compare motorcycles",`<div class="scroll"><table><tr><th></th>${L.map(b=>`<th>${b.name}</th>`).join("")}</tr>${rows.map(([l,f])=>`<tr><th>${l}</th>${L.map(b=>`<td>${f(b)}</td>`).join("")}</tr>`).join("")}</table></div>`)};
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d.k){sel[d.k][e.target.checked?"add":"delete"](e.target.value);draw()}if(d.cmp){const i=cmp.indexOf(d.cmp);i<0?cmp.push(d.cmp):cmp.splice(i,1);const id=e.target.id;draw();$(id)?.focus()}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+if(d.rec){const b=B.find(x=>x.id==d.rec);open(b.name,`<table>${rows.map(([l,f])=>`<tr><th>${l}</th><td>${f(b)}</td></tr>`).join("")}</table><p><a href="${b.url}" target="_blank" rel="noopener">Specification source</a></p><div class="dh" style="align-items:center;margin-top:16px"><h3>Schema.org record</h3><button data-copy="${b.id}">Copy</button></div><pre>${JSON.stringify(rec(b),null,2).replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>`)}
+if(d.copy)navigator.clipboard.writeText(JSON.stringify(rec(B.find(x=>x.id==d.copy)),null,2)).then(()=>t.textContent="Copied").catch(()=>t.textContent="Select the text to copy");
+if(d.type){clear();sel.type.add(d.type);draw();$("catalog").scrollIntoView()}});
+$("tree").innerHTML=Object.entries(TER).map(([t,c])=>`<div><h3>${t}</h3><div class="kids">${c.map(x=>`<button data-type="${x}">${x} (${B.filter(b=>b.type==x).length})</button>`).join("")}</div></div>`).join("");
+$("voc").innerHTML=Object.entries(V).map(([t,[n,u]])=>`<tr><td data-l="Preferred term:"><strong>${t}</strong></td><td data-l="Scope note:">${n}</td><td data-l="Used for:">${u.join(", ")}</td></tr>`).join("");
+$("fv").innerHTML=F.filter(f=>f[0]!="type").map(f=>`<tr><td data-l="Facet:"><strong>${f[1]}</strong></td><td data-l="Allowed values:">${f[2].join("; ")}</td></tr>`).join("");
+if(innerWidth<701)$("fbox").open=false;
+const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify(B.map(rec));document.head.append(ld);
+window.__rec=()=>B.map(rec);draw();
+}
+</script></body></html>
